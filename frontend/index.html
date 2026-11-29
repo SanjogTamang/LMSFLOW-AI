@@ -13,11 +13,21 @@
     body { font-family: Inter, Arial, sans-serif; }
   </style>
 </head>
-<body class="bg-slate-100 text-slate-800">
+<body class="bg-[#F3F6FC] text-slate-800">
   <div id="root"></div>
 
   <script type="text/babel">
     const { useState } = React;
+
+    function DeveloperFooter() {
+      return (
+        <footer className="w-full text-center py-6 px-4">
+          <p className="text-xs text-slate-500">Developed with <span className="text-rose-500" aria-label="love">♥</span> by</p>
+          <p className="text-base font-semibold tracking-wide text-blue-950 mt-1">Sanjog</p>
+          <p className="text-[11px] text-slate-400 mt-1">© 2026 SCU LMS AI Platform</p>
+        </footer>
+      );
+    }
 
     function App() {
       const [mode, setMode] = useState("login");
@@ -618,8 +628,9 @@
 
       if (!accessMode) {
         return (
-          <div className="min-h-screen flex items-center justify-center p-4">
-            <div className="bg-white w-full max-w-md rounded-2xl shadow-xl p-8">
+          <div className="min-h-screen flex flex-col px-4 py-6 bg-gradient-to-br from-[#F3F6FC] via-white to-[#EAF1FF]">
+            <div className="flex-1 w-full flex items-center justify-center">
+              <div className="bg-white w-full max-w-md rounded-2xl shadow-xl border border-slate-100 p-8">
               <div className="text-center mb-7">
                 <div className="bg-blue-950 text-white w-16 h-16 rounded-2xl mx-auto flex items-center justify-center text-xl font-bold mb-4">
                   SCU
@@ -717,7 +728,9 @@
               <p className="text-xs text-slate-400 text-center mt-3">
                 Guest access uses a temporary two-hour session.
               </p>
+              </div>
             </div>
+            <DeveloperFooter />
           </div>
         );
       }
@@ -842,7 +855,7 @@
       // MAIN DASHBOARD
 
       return (
-        <div className="min-h-screen">
+        <div className="min-h-screen flex flex-col bg-[#F3F6FC]">
           <header className="bg-blue-950 text-white p-4 shadow">
             <div className="max-w-7xl mx-auto flex flex-wrap justify-between items-center gap-3">
               <div>
@@ -870,7 +883,7 @@
             </div>
           </header>
 
-          <main className="max-w-7xl mx-auto p-4 md:p-6">
+          <main className="flex-1 w-full max-w-7xl mx-auto p-4 md:p-6">
             {error && (
               <div className="bg-red-50 border border-red-200 text-red-700 p-3 rounded-lg mb-4 text-sm">
                 {error}
@@ -1088,6 +1101,7 @@
               </section>
             )}
           </main>
+          <DeveloperFooter />
         </div>
       );
     }

@@ -7,7 +7,7 @@ from backend.services.session_service import (
     get_guest_session,
     delete_guest_session,
 )
-from backend.services.playwright_lms import (
+from backend.services.playwright_lmsbackup import (
     verify_lms_credentials,
     discover_student_assignments,
 )

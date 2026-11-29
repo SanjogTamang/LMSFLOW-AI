@@ -86,7 +86,7 @@ Open your browser to:
 Run the test suite verifying cross-user isolation, authentication, ReportLab PDF creation, and Playwright safety:
 ```powershell
 .\venv\Scripts\python.exe -m pytest tests -v
-```
+``` 
 
 ---
 

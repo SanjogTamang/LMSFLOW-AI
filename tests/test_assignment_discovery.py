@@ -1,6 +1,6 @@
 ﻿import uuid
 
-from backend.services.playwright_lms import _is_assignment_link
+from backend.services.playwright_lmsbackup import _is_assignment_link
 
 
 def test_assignment_link_detection_ignores_course_and_menu_links():

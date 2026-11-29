@@ -1,5 +1,5 @@
 import os
-from backend.services.playwright_lms import perform_lms_submission
+from backend.services.playwright_lmsbackup import perform_lms_submission
 
 def test_safe_test_mode_missing_pdf():
     # Calling with a non-existent PDF path must immediately fail safely without touching browser

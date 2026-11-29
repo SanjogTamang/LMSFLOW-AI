@@ -16,7 +16,7 @@ from backend.services.assignment_service import (
     get_student_assignments,
     get_assignment as get_assignment_service,
 )
-from backend.services.playwright_lms import discover_student_assignments
+from backend.services.playwright_lmsbackup import discover_student_assignments
 
 
 router = APIRouter(prefix="/api/assignments", tags=["Assignments"])

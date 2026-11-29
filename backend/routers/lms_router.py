@@ -6,7 +6,7 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from backend.database import get_database
 from backend.models import ConnectLMSRequest, LMSConnectionResponse
 from backend.security import get_current_user, AuthenticatedUser, encrypt_credential, decrypt_credential
-from backend.services.playwright_lms import verify_lms_credentials
+from backend.services.playwright_lmsbackup import verify_lms_credentials
 
 router = APIRouter(prefix="/api/lms", tags=["University LMS Connection"])
 

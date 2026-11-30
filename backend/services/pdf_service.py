@@ -10,7 +10,7 @@ from reportlab.pdfgen import canvas
 from backend.config import settings
 
 class NumberedCanvas(canvas.Canvas):
-    """Adds 'Page X of Y' footer and running header to every page."""
+    """Adds a neutral page number footer without product or AI branding."""
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self._saved_page_states = []
@@ -31,22 +31,7 @@ class NumberedCanvas(canvas.Canvas):
         self.saveState()
         self.setFont("Helvetica", 8)
         self.setFillColor(colors.HexColor("#718096"))
-        
-        # Header (pages after page 1)
-        if self._pageNumber > 1:
-            self.drawString(54, 750, "Seoul Christian University LMS Assignment Report")
-            self.setStrokeColor(colors.HexColor("#E2E8F0"))
-            self.setLineWidth(0.5)
-            self.line(54, 744, 558, 744)
-
-        # Footer (all pages)
-        footer_text = f"Page {self._pageNumber} of {page_count}"
-        self.drawRightString(558, 36, footer_text)
-        self.drawString(54, 36, "Generated via SCU Multi-User Academic Automation")
-        self.setStrokeColor(colors.HexColor("#E2E8F0"))
-        self.setLineWidth(0.5)
-        self.line(54, 46, 558, 46)
-        
+        self.drawRightString(558, 30, f"Page {self._pageNumber} of {page_count}")
         self.restoreState()
 
 def build_assignment_pdf(
@@ -61,8 +46,14 @@ def build_assignment_pdf(
     Validates file exists and is nonempty.
     Returns: (absolute_file_path, file_size_in_bytes)
     """
-    output_path = settings.PDFS_DIR / output_filename
-    abs_path = str(output_path.resolve())
+    storage_root = settings.PDFS_DIR.resolve()
+    output_path = (storage_root / output_filename).resolve()
+    try:
+        output_path.relative_to(storage_root)
+    except ValueError as exc:
+        raise ValueError("Invalid PDF output path.") from exc
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    abs_path = str(output_path)
 
     doc = SimpleDocTemplate(
         abs_path,
@@ -73,6 +64,8 @@ def build_assignment_pdf(
         bottomMargin=54,
     )
 
+    doc.title = assignment_title
+    doc.subject = course_name
     base_styles = getSampleStyleSheet()
 
     title_style = ParagraphStyle(

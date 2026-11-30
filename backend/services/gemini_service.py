@@ -81,10 +81,7 @@ def _looks_like_project_question(messages: list[dict]) -> bool:
 def _clean_assignment_text(text: str) -> str:
     """Remove Markdown control syntax while preserving readable assignment text."""
     import re
-    cleaned = text.replace("
-", "
-").replace("", "
-")
+    cleaned = text.replace("\\r\\n", "\\n").replace("\\r", "\\n")
     cleaned = re.sub(r"(?m)^\s{0,3}#{1,6}\s*", "", cleaned)
     cleaned = re.sub(r"(?m)^\s*```[^\n]*\n?", "", cleaned)
     cleaned = cleaned.replace("```", "")

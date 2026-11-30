@@ -26,7 +26,7 @@ def generate_pdf_document(assignment_id: str, current_user: AuthenticatedUser = 
     if not draft:
         raise HTTPException(400, "Please generate a draft before creating a PDF")
 
-    filename = f"scu_{current_user.id[:6]}_{assignment_id[:6]}.pdf"
+    filename = f"{current_user.id}/{assignment_id}/{uuid.uuid4().hex}/assignment.pdf"
     abs_path, file_size = build_assignment_pdf(
         course_name=assignment["course_name"], assignment_title=assignment["assignment_title"],
         solution_markdown=draft["draft_markdown"], output_filename=filename, student_info=current_user.full_name,
@@ -39,7 +39,7 @@ def generate_pdf_document(assignment_id: str, current_user: AuthenticatedUser = 
     })
     db.update("assignments", {"id": assignment_id, "user_id": current_user.id}, {"current_status": "pdf_generated"})
     return DocumentResponse(id=doc_id, user_id=current_user.id, assignment_id=assignment_id,
-                            filename=filename, file_size_bytes=file_size)
+                            filename="assignment.pdf", file_size_bytes=file_size)
 
 
 @router.get("/{assignment_id}/document", response_model=DocumentResponse)
@@ -48,7 +48,7 @@ def get_document_info(assignment_id: str, current_user: AuthenticatedUser = Depe
     if not doc:
         raise HTTPException(404, "No generated document found")
     return DocumentResponse(id=doc["id"], user_id=doc["user_id"], assignment_id=doc["assignment_id"],
-                            filename=doc["filename"], file_size_bytes=doc.get("file_size_bytes"),
+                            filename="assignment.pdf", file_size_bytes=doc.get("file_size_bytes"),
                             created_at=doc.get("created_at"))
 
 
@@ -58,5 +58,5 @@ def download_pdf(assignment_id: str, current_user: AuthenticatedUser = Depends(g
     if not doc:
         raise HTTPException(404, "Document not found")
     file_path = get_authorized_document_path(current_user.id, doc["filename"])
-    return FileResponse(path=str(file_path), media_type="application/pdf", filename=doc["filename"])
+    return FileResponse(path=str(file_path), media_type="application/pdf", filename="assignment.pdf")
 

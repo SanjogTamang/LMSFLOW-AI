@@ -56,6 +56,11 @@
       const [chatMessages, setChatMessages] = useState([]);
       const [chatInput, setChatInput] = useState("");
 
+      // Optional product help is opened only when the student asks for it.
+      const [projectHelpOpen, setProjectHelpOpen] = useState(false);
+      const [projectQuestion, setProjectQuestion] = useState("");
+      const [projectReply, setProjectReply] = useState("");
+
       const [message, setMessage] = useState("");
       const [error, setError] = useState("");
       const [loading, setLoading] = useState(false);
@@ -250,6 +255,33 @@
 
           notify(`Scan complete. Found ${items.length} assignments.`);
 
+        } catch (err) {
+          fail(err.message);
+        } finally {
+          setLoading(false);
+        }
+      }
+
+      // ON-DEMAND LMSFLOW AI PRODUCT HELP
+
+      async function askProjectQuestion(e) {
+        e.preventDefault();
+        const question = projectQuestion.trim();
+        if (!question || loading) return;
+
+        setLoading(true);
+        setError("");
+        setProjectReply("");
+
+        try {
+          const endpoint = accessMode === "guest"
+            ? "/api/workflow/guest/project-help"
+            : "/api/workflow/project-help";
+          const data = await api(endpoint, {
+            method: "POST",
+            body: JSON.stringify({ question })
+          });
+          setProjectReply(data.reply || "No answer was returned.");
         } catch (err) {
           fail(err.message);
         } finally {
@@ -903,10 +935,48 @@
                   Live assignments scanned from your SCU LMS account.
                 </p>
               </div>
-              <span className="bg-blue-100 text-blue-900 px-3 py-2 rounded-lg text-sm font-semibold">
-                {assignments.length} assignments
-              </span>
+              <div className="flex items-center gap-2 flex-wrap">
+                <span className="bg-blue-100 text-blue-900 px-3 py-2 rounded-lg text-sm font-semibold">
+                  {assignments.length} assignments
+                </span>
+                <button
+                  onClick={() => setProjectHelpOpen(open => !open)}
+                  className="border border-blue-200 bg-white text-blue-950 px-3 py-2 rounded-lg text-sm font-semibold hover:bg-blue-50"
+                >
+                  {projectHelpOpen ? "Close project help" : "Ask about LMSFlow AI"}
+                </button>
+              </div>
             </div>
+
+            {projectHelpOpen && (
+              <section className="bg-white border border-blue-200 rounded-2xl p-5 mb-6 shadow-sm">
+                <h3 className="font-bold text-lg">LMSFlow AI Project Assistant</h3>
+                <p className="text-sm text-slate-500 mt-1">
+                  Ask about the platform, its features, how it works, or its technology.
+                </p>
+                <form onSubmit={askProjectQuestion} className="flex flex-col sm:flex-row gap-2 mt-4">
+                  <input
+                    value={projectQuestion}
+                    onChange={e => setProjectQuestion(e.target.value)}
+                    placeholder="e.g. Which technologies does LMSFlow AI use?"
+                    maxLength={4000}
+                    className="flex-1 min-w-0 border rounded-lg px-3 py-3 text-sm"
+                  />
+                  <button
+                    type="submit"
+                    disabled={loading || !projectQuestion.trim()}
+                    className="bg-blue-950 text-white px-5 py-3 rounded-lg text-sm disabled:opacity-50"
+                  >
+                    {loading ? "Thinking..." : "Ask"}
+                  </button>
+                </form>
+                {projectReply && (
+                  <div className="mt-4 rounded-xl bg-slate-50 border p-4 text-sm whitespace-pre-wrap">
+                    {projectReply}
+                  </div>
+                )}
+              </section>
+            )}
 
             {assignments.length === 0 ? (
               <div className="bg-white rounded-2xl p-12 text-center shadow-sm">

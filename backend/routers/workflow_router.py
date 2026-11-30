@@ -362,7 +362,7 @@ def chat_guest(
     except Exception as exc:
         raise HTTPException(
             status_code=502,
-            detail=f"Gemini chat failed: {exc}",
+            detail="Gemini chat is temporarily unavailable. Please try again.",
         ) from exc
 
 
@@ -394,7 +394,7 @@ def generate_guest(
     except Exception as exc:
         raise HTTPException(
             status_code=502,
-            detail=f"Gemini generation failed: {exc}",
+            detail="Gemini generation is temporarily unavailable. Please try again.",
         ) from exc
 
 

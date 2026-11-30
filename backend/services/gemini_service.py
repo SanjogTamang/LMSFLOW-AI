@@ -73,7 +73,9 @@ def _looks_like_project_question(messages: list[dict]) -> bool:
     latest = str(messages[-1].get("content", "")).lower()
     triggers = (
         "lmsflow", "this application", "this app", "who developed",
-        "who built", "which technology", "what technology", "tech stack",
+        "who built", "who created", "who made", "developer", "creator",
+        "built by", "made by", "created by", "project owner", "github",
+        "which technology", "what technology", "tech stack",
         "how does this platform", "how does this app", "project features",
     )
     return any(term in latest for term in triggers)

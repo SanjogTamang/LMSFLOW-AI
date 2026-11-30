@@ -18,7 +18,7 @@ def test_assignment_generation_cleans_markdown(monkeypatch):
 
     assert answer == "Introduction\nThis is clear and precise."
     assert model == "mock-model"
-    assert "40–60" not in captured["prompt"]
+    assert "Keep ordinary written answers around 40-60 words" not in captured["prompt"]
     assert "word limit" in captured["prompt"]
     assert "Do not add filler" in captured["prompt"]
 

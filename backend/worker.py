@@ -112,16 +112,14 @@ async def process_full_assignment_job(
             "Compiling academic PDF using ReportLab...",
         )
 
-        pdf_filename = (
-            f"solution_{user_id[:8]}_{assignment_id[:8]}.pdf"
-        )
+        pdf_filename = f"{user_id}/{assignment_id}/{uuid.uuid4().hex}/assignment.pdf"
 
         abs_pdf_path, file_size = build_assignment_pdf(
             course_name=course_name,
             assignment_title=assignment_title,
             solution_markdown=solution_markdown,
             output_filename=pdf_filename,
-            student_info=f"Student ID {lms_student_id or 'Verified'}",
+            student_info="Student",
         )
 
         # Step 4: Save generated document.

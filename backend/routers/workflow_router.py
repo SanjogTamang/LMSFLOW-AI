@@ -15,6 +15,7 @@ from backend.services.session_service import get_guest_session
 from backend.services.gemini_service import (
     generate_assignment_solution,
     chat_with_assignment,
+    answer_project_question,
 )
 from backend.services.pdf_service import build_assignment_pdf
 from backend.services.playwright_lms import (
@@ -48,6 +49,10 @@ class ChatRequest(BaseModel):
     assignment_title: str = Field(..., min_length=1)
     instructions: str = ""
     messages: list[ChatMessage] = Field(default_factory=list)
+
+
+class ProjectHelpRequest(BaseModel):
+    question: str = Field(..., min_length=1, max_length=4000)
 
 class SubmitRequest(GenerateRequest):
       assignment_id: Optional[str] = None
@@ -99,6 +104,11 @@ def _generate(req: GenerateRequest):
         "model_used": model_name,
         "requires_student_review": True,
     }
+
+
+def _project_help(req: ProjectHelpRequest):
+    answer, model_name = answer_project_question(req.question)
+    return {"success": True, "reply": answer, "model_used": model_name}
 
 
 #
@@ -225,7 +235,21 @@ def chat_registered(
     except Exception as exc:
         raise HTTPException(
             status_code=502,
-            detail=f"Gemini chat failed: {exc}",
+            detail="Gemini chat is temporarily unavailable. Please try again.",
+        ) from exc
+
+
+@router.post("/project-help")
+def project_help_registered(
+    req: ProjectHelpRequest,
+    user: AuthenticatedUser = Depends(get_current_user),
+):
+    try:
+        return _project_help(req)
+    except Exception as exc:
+        raise HTTPException(
+            status_code=502,
+            detail="Project assistant is temporarily unavailable. Please try again.",
         ) from exc
 
 
@@ -240,7 +264,7 @@ def generate_registered(
     except Exception as exc:
         raise HTTPException(
             status_code=502,
-            detail=f"Gemini generation failed: {exc}",
+            detail="Gemini generation is temporarily unavailable. Please try again.",
         ) from exc
 
 
@@ -276,7 +300,7 @@ def _submit(
 
     try:
         if submission_type in ("F", "FT"):
-            filename = f"scu_assignment_{uuid.uuid4().hex}.pdf"
+            filename = f"{uuid.uuid4().hex}/assignment.pdf"
             pdf_path, file_size = build_assignment_pdf(
                 course_name=req.course_name,
                 assignment_title=req.assignment_title,
@@ -338,7 +362,22 @@ def chat_guest(
     except Exception as exc:
         raise HTTPException(
             status_code=502,
-            detail=f"Gemini chat failed: {exc}",
+            detail="Gemini chat is temporarily unavailable. Please try again.",
+        ) from exc
+
+
+@router.post("/guest/project-help")
+def project_help_guest(
+    req: ProjectHelpRequest,
+    authorization: Optional[str] = Header(default=None),
+):
+    _guest_credentials(authorization)
+    try:
+        return _project_help(req)
+    except Exception as exc:
+        raise HTTPException(
+            status_code=502,
+            detail="Project assistant is temporarily unavailable. Please try again.",
         ) from exc
 
 
@@ -355,7 +394,7 @@ def generate_guest(
     except Exception as exc:
         raise HTTPException(
             status_code=502,
-            detail=f"Gemini generation failed: {exc}",
+            detail="Gemini generation is temporarily unavailable. Please try again.",
         ) from exc
 
 

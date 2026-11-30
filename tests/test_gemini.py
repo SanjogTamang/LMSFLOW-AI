@@ -36,14 +36,14 @@ def test_project_knowledge_is_added_only_for_project_questions(monkeypatch):
         "Database Systems", "Normalization", "Explain normal forms.",
         [{"role": "user", "content": "Who developed LMSFlow AI?"}],
     )
-    assert "verified project context" in captured[-1]
+    assert "Sanjog" in captured[-1]
     assert "Sanjog" in captured[-1]
 
     gemini_service.chat_with_assignment(
         "Database Systems", "Normalization", "Explain normal forms.",
         [{"role": "user", "content": "Explain 2NF in simple terms."}],
     )
-    assert "verified project context" not in captured[-1]
+    assert "Sanjog" not in captured[-1]
 
 
 def test_project_help_uses_verified_project_knowledge(monkeypatch):

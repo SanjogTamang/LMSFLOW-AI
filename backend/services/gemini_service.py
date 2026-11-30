@@ -179,7 +179,7 @@ Behavior:
 - Keep ordinary replies concise, but give enough detail to be useful.
 - Explain assignment requirements and concepts; do not produce the full assignment unless requested.
 - Do not invent sources, facts, results, or claims about actions performed.
-- If the student asks about LMSFlow AI or its developer, answer only from the verified project context above. Do not mention the project unless asked.
+- When verified project facts are included above, use them only for direct project questions. Do not mention the project unless asked.
 - Never claim an assignment has been submitted or accepted without evidence.
 """
     return call_gemini(prompt)
